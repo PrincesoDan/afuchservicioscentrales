@@ -20,6 +20,9 @@ info/*.xls
 info/*.csv
 # El certificado de vigencia trae los RUT del directorio
 info/certificado*.pdf
+# Documentos de negociación y presentaciones institucionales: no se publican (repo público)
+info/*Pliego*.pdf
+info/Presentaci*.pdf
 packages/db/src/generated/
 storage/
 .storage-test/
