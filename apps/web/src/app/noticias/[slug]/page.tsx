@@ -103,7 +103,9 @@ export default async function PaginaNoticia({ params }: Props) {
           </div>
 
           {noticia.galeria?.length ? (
-            <div className="mt-12 grid items-start gap-6 sm:grid-cols-2">
+            <div
+              className={`mt-12 grid items-start gap-6 ${noticia.galeria.length > 1 ? 'sm:grid-cols-2' : ''}`}
+            >
               {noticia.galeria.map((imagen) => (
                 <figure key={imagen.src}>
                   {/* Sin recorte: las fotos de una nota suelen mezclar orientaciones. */}
@@ -112,7 +114,11 @@ export default async function PaginaNoticia({ params }: Props) {
                     alt={imagen.alt}
                     width={0}
                     height={0}
-                    sizes="(max-width: 640px) 100vw, 380px"
+                    sizes={
+                      noticia.galeria && noticia.galeria.length > 1
+                        ? '(max-width: 640px) 100vw, 380px'
+                        : '(max-width: 768px) 100vw, 768px'
+                    }
                     className="h-auto w-full rounded-xl bg-navy-50"
                   />
                   <figcaption className="mt-3 text-sm text-slate-500">{imagen.alt}</figcaption>
