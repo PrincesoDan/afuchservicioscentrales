@@ -3,6 +3,39 @@ import { z } from 'zod';
 
 const noticias: Noticia[] = [
   {
+    slug: 'fenafuch-reajuste-salarial-bono-antiguedad-2026-2027',
+    titulo: 'Negociación de reajuste salarial en la Universidad de Chile: logros de FENAFUCH',
+    bajada:
+      'Nuestra federación aseguró un reajuste salarial de 4,8% en total para el periodo 2026–2027. Además, durante diciembre se paga el Bono de Antigüedad.',
+    fecha: '2026-12-22',
+    categoria: 'comunicado',
+    portada: {
+      src: '/noticias/reajuste-salarial-2026-portada.webp',
+      alt: 'Reajuste salarial de 4,8% en total: 3% desde diciembre de 2026 a julio de 2027 y 1,8% desde agosto a noviembre de 2027.',
+    },
+    cuerpo: [
+      'Estimadas y estimados socios y socias:',
+      'La Asociación de Funcionarios de la Universidad de Chile – Servicios Centrales (AFUCHSCEN) informa con orgullo a todas y todos los trabajadores sobre los importantes logros y acuerdos alcanzados por nuestra federación, FENAFUCH, en el marco de la negociación de reajuste al interior de la Universidad de Chile.',
+      'Gracias a la unidad, el diálogo y la gestión constante de nuestra Federación, se han asegurado los siguientes beneficios para el periodo 2026–2027:',
+      '**1. Reajuste Salarial (4,8% Total)**',
+      'Se ha logrado un reajuste salarial escalonado que suma un 4,8% en total, distribuido en dos tramos según el resultado del IPC acumulado:',
+      {
+        lista: [
+          '**Primer tramo (3,0%):** Aplicable desde diciembre de 2026 hasta julio de 2027.',
+          '**Segundo tramo (1,8%):** Aplicable desde agosto hasta noviembre de 2027, completando el ajuste por concepto de IPC acumulado.',
+        ],
+      },
+      '**2. Bono de Antigüedad (Pago Diciembre 2026)**',
+      'Recordamos que durante este mes se hará efectivo el pago del Bono de Antigüedad, beneficio establecido en los artículos 21 y 22 del Reglamento de Remuneraciones de la Universidad de Chile.',
+    ],
+    galeria: [
+      {
+        src: '/noticias/reajuste-bono-antiguedad-2026.webp',
+        alt: 'Bono de Antigüedad para el personal de colaboración con jornada de 44 horas, sin tope de renta y con antigüedad ininterrumpida desde los 5 años: 5 a 10 años, 20% ($44.949); 11 a 20 años, 40% ($89.897); 21 a 30 años, 60% ($134.846); más de 30 años, 100% ($224.743).',
+      },
+    ],
+  },
+  {
     slug: 'trabajadores-ballet-nacional-chileno-logran-acuerdos-autoridades-uchile',
     titulo:
       'Trabajadores del Ballet Nacional Chileno logran importantes acuerdos con autoridades de la Universidad de Chile',
