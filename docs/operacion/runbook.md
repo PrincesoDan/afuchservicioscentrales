@@ -140,6 +140,11 @@ registrado; sin correo cargado no puede crear su cuenta.
 - Un socio cambió de correo o no le llega el mensaje: verificar su identidad con AFUCH y
   corregirlo en `/admin/correos` (`pnpm cli socio:correo <rut> <correo>`). Conserva su cuenta
   y contraseña; se avisa al correo anterior.
+- Enviar un comunicado a los socios (impakt-mail): exportar nombre y correo de los habilitados
+  con correo. `/entrada` es de solo lectura, así que se monta una carpeta de salida:
+  `mkdir -p -m 700 /root/salida && dc run --rm -v /root/salida:/salida herramientas pnpm cli correos:exportar /salida/socios.xlsx`.
+  Queda en auditoría (`socios.correos_exportados`, solo la cantidad). Copiar el archivo a
+  `impakt-mail/data/` (fuera de git) y borrarlo del VPS con `shred -u` apenas se copie.
 
 **Acceso indebido a una cuenta.** Verificar la identidad del socio con AFUCH, corregir el
 correo si corresponde y usar «Anular cuenta» (`pnpm cli socio:anular-cuenta <rut>`). El socio

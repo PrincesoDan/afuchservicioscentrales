@@ -6,6 +6,7 @@
  */
 import 'dotenv/config';
 import { correoSchema, formatearRut, normalizarRut, esRutValido } from '@afuch/contracts';
+import ExcelJS from 'exceljs';
 import { randomBytes } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { userInfo } from 'node:os';
@@ -18,6 +19,7 @@ import {
   cambiarHabilitacion,
   deshabilitarAusentes,
   eliminarSocio,
+  exportarCorreosSocios,
   exportarSocio,
 } from '../src/server/administracion';
 import { crearAdministrador, desactivarAdministrador } from '../src/server/administradores';
@@ -41,6 +43,9 @@ Uso: pnpm cli <comando> [opciones]
   planilla:ficticia <salida.xlsx>                  Genera una planilla de prueba con datos inventados.
   correos:importar <archivo.xlsx> [--confirmar]    Carga los correos de los socios (columnas RUT y Mail).
                                                    Sin --confirmar solo valida (vista previa).
+  correos:exportar <salida.xlsx>                   Nombre y correo de los socios habilitados con correo, para
+                                                   enviar comunicados (impakt-mail). Archivo con permisos 600:
+                                                   bórralo apenas lo uses. Solo imprime la cantidad.
   prueba:cargar <padron.xlsx> [--confirmar]        Solo desarrollo: crea socios de prueba (RUT 11.111.111-1,
                                                    22.222.222-2…) con descuentos inventados y los correos del
                                                    Excel (columnas Nombre, Apellido paterno, Apellido materno, Mail).
@@ -138,6 +143,19 @@ async function main(): Promise<void> {
       }
       const resumen = await aplicarCorreos(lectura, actor);
       console.log(`Cargados: ${resumen.nuevos} nuevos, ${resumen.cambiados} cambiados.`);
+      return;
+    }
+    case 'correos:exportar': {
+      if (!argumento) throw new Error('Indica el archivo de salida (.xlsx).');
+      const destinatarios = await exportarCorreosSocios(actor);
+      // Formato que importa impakt-mail: título en la fila 1, encabezados en la 2.
+      const libro = new ExcelJS.Workbook();
+      const hoja = libro.addWorksheet('Socios');
+      hoja.addRow(['Socios AFUCH Servicios Centrales con correo']);
+      hoja.addRow(['Nombre', 'E-mail']);
+      for (const d of destinatarios) hoja.addRow([d.nombre, d.correo]);
+      await writeFile(argumento, Buffer.from(await libro.xlsx.writeBuffer()), { mode: 0o600 });
+      console.log(`${destinatarios.length} socios exportados a ${argumento}.`);
       return;
     }
     case 'prueba:cargar': {
