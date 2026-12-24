@@ -219,3 +219,29 @@ export async function eliminarSocio(socioId: string, actor: Actor): Promise<void
     ip: ipDe(actor),
   });
 }
+
+export type DestinatarioComunicado = { nombre: string; correo: string };
+
+/**
+ * Nombre y correo de los socios habilitados con correo, para enviar
+ * comunicados desde una herramienta externa (impakt-mail). Sale del sistema
+ * descifrado, así que queda en auditoría con la cantidad y nunca con los datos.
+ */
+export async function exportarCorreosSocios(actor: Actor): Promise<DestinatarioComunicado[]> {
+  const socios = await db().socio.findMany({
+    where: { habilitado: true, correoCifrado: { not: null } },
+    select: { nombreCifrado: true, correoCifrado: true },
+  });
+  const destinatarios = socios
+    .map((s) => ({ nombre: descifrar(s.nombreCifrado), correo: descifrar(s.correoCifrado!) }))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  await auditar({
+    actorTipo: actor.tipo,
+    actorId: actor.id,
+    accion: 'socios.correos_exportados',
+    entidad: 'Socio',
+    ip: ipDe(actor),
+    detalle: { cantidad: destinatarios.length },
+  });
+  return destinatarios;
+}

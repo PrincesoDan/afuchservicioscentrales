@@ -6,10 +6,12 @@ import {
   ausentesDelUltimoPeriodo,
   deshabilitarAusentes,
   eliminarSocio,
+  exportarCorreosSocios,
   exportarSocio,
   listarSocios,
 } from './administracion';
-import { crearPlanillaFicticia, FILAS_EJEMPLO } from './fixtures/planilla-ficticia';
+import { definirCorreoSocio } from './correos-socios';
+import { crearPlanillaFicticia, FILAS_EJEMPLO, rutFicticio } from './fixtures/planilla-ficticia';
 import { importarPlanilla } from './importacion';
 import { leerPlanilla } from './planilla';
 
@@ -61,6 +63,20 @@ describe('administración de socios', () => {
     const datos = await exportarSocio(socio!.id, CLI);
     expect(datos.nombre).toBe('PRUEBA UNO SOCIA');
     expect(datos.descuentos.filter((d) => d.periodo === '2026-08')).toHaveLength(4);
+  });
+
+  it('exporta nombre y correo solo de habilitados con correo, y lo audita sin datos', async () => {
+    await definirCorreoSocio({ rut: rutFicticio('11111111'), correo: 'uno@ejemplo.cl' }, CLI);
+    await definirCorreoSocio({ rut: rutFicticio('12222222'), correo: 'dos@ejemplo.cl' }, CLI);
+    await deshabilitarAusentes(CLI); // deshabilita a PRUEBA DOS
+
+    expect(await exportarCorreosSocios(CLI)).toEqual([
+      { nombre: 'PRUEBA UNO SOCIA', correo: 'uno@ejemplo.cl' },
+    ]);
+    const registro = await db().registroAuditoria.findFirstOrThrow({
+      where: { accion: 'socios.correos_exportados' },
+    });
+    expect(registro.detalle).toEqual({ cantidad: 1 });
   });
 
   it('elimina al socio con su cuenta y descuentos', async () => {
